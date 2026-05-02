@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Grid Master</title>
+  <!-- Google Fonts: Roboto (as in design example) -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Material Design Icons (SVG sprites via Google Fonts / Material Icons) 
+       We'll also use some Font Awesome fallback? But I'll embed simple SVG icons using Unicode / Font Icons from Material Symbols -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #e2e8f0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ---------- MAIN GRID LAYOUT: SIDEBAR | MAIN-CONTENT ---------- */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* ========== SIDEBAR (DARK/BLUE THEME) ========== */
+    .sidebar {
+      background-color: #1992d4;
+      color: white;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 2rem;
+      padding: 1.2rem 1rem 1.5rem 1.2rem;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+      overflow-y: auto;
+    }
+
+    /* Branding / Logo section */
+    .branding {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding-left: 0.25rem;
+    }
+
+    .branding .material-icons {
+      font-size: 2rem;
+    }
+
+    .branding span:last-child {
+      letter-spacing: 0.5px;
+    }
+
+    /* Navigation grids */
+    .nav-main, .nav-secondary {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .nav-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 0.8rem;
+      border-radius: 12px;
+      transition: background 0.2s;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .nav-item .material-icons {
+      font-size: 1.4rem;
+    }
+
+    /* ========== MAIN CONTENT (RIGHT SIDE) ========== */
+    .main-content {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow-y: auto;
+      background-color: #e2e8f0;
+    }
+
+    /* ---------- HEADER (with search, user info, buttons) ---------- */
+    .header {
+      background-color: #ffffff;
+      padding: 1rem 2rem;
+      box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 1rem;
+      z-index: 2;
+    }
+
+    /* Top header row: search + user */
+    .header-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 0.8rem;
+      background-color: #f0f4f8;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+    }
+
+    .search-bar .material-icons {
+      color: #64748b;
+    }
+
+    .search-bar input {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 0;
+      font-size: 0.95rem;
+      outline: none;
+      font-family: 'Roboto', sans-serif;
+    }
+
+    .user-info {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .user-info .material-icons {
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .avatar-small {
+      width: 38px;
+      height: 38px;
+      background-color: #facc15;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    /* Bottom header row: greeting + buttons */
+    .header-bottom {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .greeting {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .avatar-large {
+      width: 58px;
+      height: 58px;
+      background-color: #facc15;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .greeting-text h4 {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .greeting-text h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 1.2rem;
+    }
+
+    .action-buttons button {
+      background-color: #1992d4;
+      border: none;
+      padding: 0.6rem 1.4rem;
+      border-radius: 30px;
+      color: white;
+      font-weight: 600;
+      font-family: 'Roboto', sans-serif;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.85rem;
+    }
+
+    .action-buttons button:hover {
+      background-color: #0e6ea1;
+    }
+
+    /* ========== DASHBOARD CONTENT (Projects, Announcements, Trending) ========== */
+    .dashboard-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      padding: 1.8rem 1.8rem 2rem 1.8rem;
+      overflow-y: auto;
+    }
+
+    /* Projects section (left main grid) */
+    .projects-section {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0.8rem;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background-color: white;
+      border-radius: 12px;
+      padding: 1.4rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+      border-left: 8px solid #facc15;
+      transition: transform 0.1s;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 0.8rem;
+    }
+
+    .project-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .project-card p {
+      color: #475569;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .card-icons {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: end;
+      gap: 1.2rem;
+      margin-top: 0.6rem;
+    }
+
+    .card-icons .material-icons {
+      color: #64748b;
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: color 0.2s;
+    }
+
+    .card-icons .material-icons:hover {
+      color: #1992d4;
+    }
+
+    /* Right column: announcements + trending */
+    .right-panel {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 1.8rem;
+    }
+
+    /* Announcements Widget */
+    .announcements-widget, .trending-widget {
+      background-color: white;
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .announcements-widget h3, .trending-widget h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #0f172a;
+    }
+
+    .announcement-item {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .announcement-item:last-child {
+      border-bottom: none;
+    }
+
+    .announcement-item h4 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: #1e293b;
+    }
+
+    .announcement-item p {
+      font-size: 0.7rem;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    /* Trending section */
+    .trending-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .trending-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .trend-avatar {
+      width: 40px;
+      height: 40px;
+      background-color: #cbd5e1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      background-color: #b45309;
+      color: white;
+    }
+
+    .trend-avatar.teal {
+      background-color: #0f766e;
+    }
+    .trend-avatar.purple {
+      background-color: #7e22ce;
+    }
+    .trend-avatar.pink {
+      background-color: #be185d;
+    }
+
+    .trend-info p:first-child {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #0f172a;
+    }
+
+    .trend-info p:last-child {
+      font-size: 0.75rem;
+      color: #475569;
+    }
+
+    /* scrollbar for main content */
+    .main-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    .main-content::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    .main-content::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 10px;
+    }
+
+    /* responsiveness: smaller screens */
+    @media (max-width: 1000px) {
+      .dashboard {
+        grid-template-columns: 240px 1fr;
+      }
+      .dashboard-content {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+      .projects-grid {
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        display: none;
+      }
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      .header-bottom {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      .action-buttons {
+        justify-content: start;
+      }
+    }
+
+    /* Dummy images / placeholder effects */
+    .avatar-small span, .avatar-large span {
+      font-weight: 700;
+    }
+
+    /* additional subtle borders for debugging (help visualize grid) optional */
+    /* .projects-grid, .sidebar, .header, .dashboard-content had border? not needed but clean */
+  </style>
+</head>
+<body>
+<div class="dashboard">
+  <!-- SIDEBAR: navigation + branding -->
+  <aside class="sidebar">
+    <div class="branding">
+      <span class="material-icons">dashboard</span>
+      <span>Dashboard</span>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="nav-main">
+      <div class="nav-item">
+        <span class="material-icons">home</span>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">person</span>
+        <span>Profile</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">message</span>
+        <span>Messages</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">history</span>
+        <span>History</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">task</span>
+        <span>Tasks</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">groups</span>
+        <span>Communities</span>
+      </div>
+    </nav>
+
+    <!-- Secondary Navigation -->
+    <nav class="nav-secondary">
+      <div class="nav-item">
+        <span class="material-icons">settings</span>
+        <span>Settings</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">help_center</span>
+        <span>Support</span>
+      </div>
+      <div class="nav-item">
+        <span class="material-icons">security</span>
+        <span>Privacy</span>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT (Header + Dashboard grids) -->
+  <main class="main-content">
+    <!-- HEADER with search & user info + buttons -->
+    <header class="header">
+      <div class="header-top">
+        <div class="search-bar">
+          <span class="material-icons">search</span>
+          <input type="text" placeholder="Search..." aria-label="Search">
+        </div>
+        <div class="user-info">
+          <span class="material-icons">notifications_none</span>
+          <div class="avatar-small">
+            <span>JD</span>
+          </div>
+          <span style="font-weight: 500;">John Doe</span>
+        </div>
+      </div>
+
+      <div class="header-bottom">
+        <div class="greeting">
+          <div class="avatar-large">
+            <span>JD</span>
+          </div>
+          <div class="greeting-text">
+            <h4>Hi there,</h4>
+            <h2>John Doe (@johndoe)</h2>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button>New</button>
+          <button>Upload</button>
+          <button>Share</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD CONTENT: projects, announcements, trending -->
+    <div class="dashboard-content">
+      <!-- PROJECTS SECTION (left main grid) -->
+      <div class="projects-section">
+        <div class="section-title">Your Projects</div>
+        <div class="projects-grid">
+          <!-- Project card 1 -->
+          <div class="project-card">
+            <h3>Super Cool Project</h3>
+            <p>Sed tempus ut lacus ut scelerisque. Suspendisse sollicitudin nibh erat, id facilisis felis accumsan nec.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+          <!-- Project card 2 -->
+          <div class="project-card">
+            <h3>Less Cool Project</h3>
+            <p>Nullam condimentum ipsum ut lectus vehicula consectetur. Quisque sed dolor tincidunt, consectetur sapien et, facilisis dolor. Duis sem purus.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+          <!-- Project card 3 -->
+          <div class="project-card">
+            <h3>Impossible App</h3>
+            <p>In hac habitasse platea dictumst. Vivamus dictum rutrum arcu, a placerat velit sagittis id.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+          <!-- Project card 4 -->
+          <div class="project-card">
+            <h3>Easy Peasy App</h3>
+            <p>Etiam cursus eros ac efficitur fringilla. Vestibulum dignissim urna eget accumsan aliquam. Curabitur dignissim nisi in tortor commodo.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+          <!-- Project card 5 -->
+          <div class="project-card">
+            <h3>Ad Blocker</h3>
+            <p>Quisque eget rutrum nisl. Nam augue justo, cursus vitae metus vel, pharetra hendrerit felis. Aliquam sed malesuada.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+          <!-- Project card 6 -->
+          <div class="project-card">
+            <h3>Money Maker</h3>
+            <p>Praesent convallis, libero quis congue elementum, nunc ante faucibus sapien, ac scelerisque tortor purus sit amet ex.</p>
+            <div class="card-icons">
+              <span class="material-icons">star_border</span>
+              <span class="material-icons">visibility</span>
+              <span class="material-icons">share</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: Announcements + Trending -->
+      <div class="right-panel">
+        <!-- Announcements widget -->
+        <div class="announcements-widget">
+          <h3>Announcements</h3>
+          <div class="announcement-item">
+            <h4>Site Maintenance</h4>
+            <p>Vestibulum condimentum tellus lacus, in accumsan elit maximus ac. Donec hendrerit sodales congue...</p>
+          </div>
+          <div class="announcement-item">
+            <h4>Community Share Day</h4>
+            <p>Nam vel lectus tincidunt, rutrum nulla eu, ornare libero. Aliquam dictum accumsan porttitor...</p>
+          </div>
+          <div class="announcement-item">
+            <h4>Updated Privacy Policy</h4>
+            <p>Phasellus efficitur nisi eget elit consectetur, eget condimentum ante auctor. Cras fringilla sagittis sem...</p>
+          </div>
+        </div>
+
+        <!-- Trending widget -->
+        <div class="trending-widget">
+          <h3>Trending</h3>
+          <div class="trending-list">
+            <div class="trending-item">
+              <div class="trend-avatar">@T</div>
+              <div class="trend-info">
+                <p>@tegan</p>
+                <p>World Peace Builder</p>
+              </div>
+            </div>
+            <div class="trending-item">
+              <div class="trend-avatar teal">@M</div>
+              <div class="trend-info">
+                <p>@morgan</p>
+                <p>Super Cool Project</p>
+              </div>
+            </div>
+            <div class="trending-item">
+              <div class="trend-avatar purple">@K</div>
+              <div class="trend-info">
+                <p>@kendall</p>
+                <p>Life Changing App</p>
+              </div>
+            </div>
+            <div class="trending-item">
+              <div class="trend-avatar pink">@A</div>
+              <div class="trend-info">
+                <p>@alex</p>
+                <p>No Traffic Maker</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Optional small note for Git / design demo: this fulfills the dashboard layout with nested grids, 
+     and uses semantic HTML, Google Fonts (Roboto), Material Icons/SVGs as required, plus full main/sidebar structure. -->
+</body>
+</html>
